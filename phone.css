@@ -1,0 +1,175 @@
+/* ============= RESPONSIVE DESIGN ============= */
+
+/* Tablets (width <= 1024px) */
+@media (max-width: 1024px) {
+    #Home {
+        padding: 80px 20px 40px;
+        height: auto;
+    }
+
+    #services {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    #contact-box form {
+        width: 80%;
+    }
+    
+    .h-primary {
+        font-size: 2.5rem;
+    }
+}
+
+/* Mobile (width <= 768px) */
+@media (max-width: 768px) {
+    #navbar {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 15px;
+    }
+    
+    #navbar ul {
+        display: none;
+        flex-direction: column;
+        width: 100%;
+        background: rgba(0, 0, 0, 0.95);
+        position: absolute;
+        top: var(--navbar-height);
+        left: 0;
+        padding: 0;
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    #navbar ul.show {
+        display: flex;
+    }
+
+    #navbar ul li {
+        width: 100%;
+        text-align: center;
+    }
+
+    #navbar ul li a {
+        padding: 15px;
+        display: block;
+        color: white;
+        border-radius: 0;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+    
+    .nav-left {
+        width: 100%;
+    }
+
+    #Home {
+        padding: 100px 15px 40px;
+    }
+
+    .h-primary {
+        font-size: 2rem;
+        text-align: center;
+    }
+
+    .h-secondary {
+        font-size: 1.4rem;
+        text-align: center;
+    }
+
+    #services {
+        flex-direction: column;
+        margin: 10px;
+    }
+
+    #services .box {
+        margin: 15px 0;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    #clients {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    #client-section img {
+        height: 60px;
+    }
+
+    #contact-box form {
+        width: 90%;
+        padding: 20px;
+    }
+    
+    #map {
+        width: 95%;
+        margin: 90px auto 15px;
+        height: 400px;
+    }
+    
+    .controls {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .controls button {
+        width: 80%;
+        margin: 5px 0;
+    }
+}
+
+/* Small Mobile (width <= 480px) */
+@media (max-width: 480px) {
+    #navbar ul li a {
+        font-size: 1rem;
+        padding: 12px;
+    }
+
+    #Home h1 {
+        font-size: 1.8rem;
+    }
+
+    #Home p {
+        font-size: 1rem;
+    }
+
+    .btn {
+        font-size: 1rem;
+        padding: 10px 20px;
+    }
+
+    footer {
+        font-size: 0.9rem;
+        text-align: center;
+        padding: 15px;
+    }
+    
+    .user-profile-form {
+        padding: 20px;
+        width: 95%;
+    }
+    
+    #logo img {
+        height: 40px;
+    }
+    
+    .h-primary {
+        font-size: 1.8rem;
+    }
+}
+
+/* Landscape mode for mobile */
+@media (max-height: 500px) and (orientation: landscape) {
+    #Home {
+        padding: 70px 15px 30px;
+        min-height: auto;
+    }
+    
+    #map {
+        height: 300px;
+    }
+}

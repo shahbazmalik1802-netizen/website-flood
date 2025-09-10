@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live GPS Map - User Customizable</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #2e2b2b;
+      color: white;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      background: rgba(122, 117, 117, 0.9);
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+
+    #logo img {
+      height: 40px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #navbar ul {
+      display: flex;
+      list-style: none;
+    }
+
+    #navbar ul li a {
+      color: white;
+      text-decoration: none;
+      padding: 8px 15px;
+      border-radius: 20px;
+      margin: 0 5px;
+      transition: all 0.3s ease;
+    }
+
+    #navbar ul li a:hover {
+      background: white;
+      color: black;
+    }
+
+    .menu-toggle {
+      display: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    #map-container {
+      flex: 1;
+      padding-top: 60px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #map {
+      flex: 1;
+      margin: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      border: 3px solid #0a5081;
+      z-index: 100;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px;
+      flex-wrap: wrap;
+    }
+
+    .controls button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      background: #007bff;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .controls button:hover {
+      background: #0056b3;
+      transform: translateY(-2px);
+    }
+
+    .user-profile-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .user-profile-form {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;
+      color: #333;
+    }
+
+    .user-profile-form input,
+    .user-profile-form textarea {
+      width: 100%;
+      padding: 8px;
+      margin: 8px 0;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    .user-profile-form button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .status-message {
+      text-align: center;
+      padding: 10px;
+      font-style: italic;
+    }
+
+    /* Mobile responsiveness */
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      #navbar ul {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 60px;
+        left: 0;
+        width: 100%;
+        background: rgba(0, 0, 0, 0.9);
+      }
+
+      #navbar ul.show {
+        display: flex;
+      }
+
+      #navbar ul li {
+        width: 100%;
+        text-align: center;
+      }
+
+      #navbar ul li a {
+        display: block;
+        padding: 15px;
+        border-radius: 0;
+      }
+
+      #map {
+        margin: 10px;
+      }
+
+      .controls {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .controls button {
+        width: 80%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav id="navbar">
+    <div id="logo">
+      <img src="LOGO.6.jpg" alt="Logo" onclick="showLogoLarge(this.src)">
+    </div>
+    <ul class="nav-left">
+      <li class="item"><a href="index.html">Home</a></li>
+      <li class="item"><a href="index.html#services">Services</a></li>
+      <li class="item"><a href="index.html#client-section">About Us</a></li>
+      <li class="item"><a href="index.html#Contact">Contact Us</a></li>
+      <li><a href="#" onclick="logout()">Logout</a></li>
+    </ul>
+    <div class="menu-toggle">☰</div>
+  </nav>
+
+  <div id="userProfileModal" class="user-profile-modal">
+    <div class="user-profile-form">
+      <h2 id="modalTitle">Customize Your Profile</h2>
+      <input type="text" id="userName" placeholder="Enter your name">
+      <textarea id="userDescription" placeholder="Enter a description about yourself" rows="3"></textarea>
+      <button onclick="saveUserProfile()">Save Profile</button>
+    </div>
+  </div>
+
+  <div id="map-container">
+    <div id="map"></div>
+    <div class="status-message" id="statusMessage">Loading map...</div>
+    <div class="controls">
+      <button onclick="showCreateProfileModal()">➕ Create Profile</button>
+      <button onclick="showProfileModal()">👤 Edit Profile</button>
+      <button onclick="triggerPhotoUpload()">📷 Change Picture</button>
+      <input type="file" id="photoInput" accept="image/*" onchange="updatePhoto(event)">
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+  <script>
+    // Global variables
+    let map, userMarker, userIcon;
+    let userData = JSON.parse(localStorage.getItem("user")) || {
+      fname: "User",
+      description: "This is my live location. Stay connected!",
+      photo: "https://via.placeholder.com/50"
+    };
+
+    // Initialize the application
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check authentication
+      if (localStorage.getItem("isLoggedIn") !== "true") {
+        window.location.href = "login.html";
+        return;
+      }
+
+      // Initialize mobile menu
+      initMobileMenu();
+      
+      // Initialize map
+      initMap();
+      
+      // Set up event listeners
+      document.getElementById('photoInput').style.display = 'none';
+    });
+
+    // Mobile menu functionality
+    function initMobileMenu() {
+      const menuToggle = document.querySelector('.menu-toggle');
+      const navMenu = document.querySelector('#navbar ul');
+      
+      menuToggle.addEventListener('click', function() {
+        navMenu.classList.toggle('show');
+      });
+      
+      // Close menu when clicking on a link
+      const navLinks = document.querySelectorAll('#navbar ul li a');
+      navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          navMenu.classList.remove('show');
+        });
+      });
+    }
+
+    // Initialize the map
+    function initMap() {
+      // Create map instance
+      map = L.map('map').setView([0, 0], 2);
+      
+      // Add tile layer
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+      
+      // Add geocoder control
+      L.Control.geocoder({
+        defaultMarkGeocode: false
+      }).on('markgeocode', function(e) {
+        map.setView(e.geocode.center, 15);
+      }).addTo(map);
+      
+      // Update status message
+      document.getElementById('statusMessage').textContent = 'Requesting location access...';
+      
+      // Try to get user's location
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            
+            // Center map on user's location
+            map.setView([lat, lon], 15);
+            
+            // Create user icon
+            userIcon = L.icon({
+              iconUrl: userData.photo,
+              iconSize: [50, 50],
+              className: "custom-icon"
+            });
+            
+            // Add user marker
+            userMarker = L.marker([lat, lon], { icon: userIcon }).addTo(map);
+            
+            // Create popup content
+            const popupContent = `
+              <div style="text-align:center;">
+                <h3 style="margin:5px 0; color:#0a5081;">📍 Live Location</h3>
+                <img src="${userData.photo}" 
+                     style="width:200px; height:250px; border-radius:12px; border:2px solid #333;" />
+                <p style="margin-top:8px; font-weight:bold; color:#222; font-size:16px;">👤 ${userData.fname}</p>
+                <p style="font-size:14px; color:#555;">${userData.description}</p>
+              </div>
+            `;
+            
+            // Bind popup to marker
+            userMarker.bindPopup(popupContent).openPopup();
+            
+            // Add flood zones
+            addFloodZones();
+            
+            // Update status
+            document.getElementById('statusMessage').textContent = 'Location found!';
+            
+            // Start watching position
+            startWatchingPosition();
+          },
+          function(error) {
+            console.error("Geolocation error: ", error);
+            document.getElementById('statusMessage').textContent = 
+              'Unable to access your location. Using default view.';
+              
+            // Add flood zones even if location is not available
+            addFloodZones();
+          },
+          { enableHighAccuracy: true }
+        );
+      } else {
+        document.getElementById('statusMessage').textContent = 
+          'Geolocation is not supported by your browser.';
+      }
+    }
+
+    // Start watching position for continuous updates
+    function startWatchingPosition() {
+      if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(
+          function(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            
+            if (userMarker) {
+              userMarker.setLatLng([lat, lon]);
+              map.panTo([lat, lon]);
+            }
+          },
+          function(error) {
+            console.error("Geolocation watch error: ", error);
+          },
+          { enableHighAccuracy: true, maximumAge: 10000, timeout: 5000 }
+        );
+      }
+    }
+
+    // Add flood zones to the map
+    function addFloodZones() {
+      const floodZones = [
+        { 
+          name: "Flood Zone A (Severe)", 
+          color: "rgba(204, 153, 0, 0.8)", 
+          coords: [[31.5204, 74.3587], [31.5304, 74.3687], [31.5254, 74.3787], [31.5154, 74.3687]] 
+        },
+        { 
+          name: "Flood Zone B (Moderate)", 
+          color: "rgba(0, 0, 139, 0.8)", 
+          coords: [[24.8607, 67.0011], [24.8707, 67.0111], [24.8657, 67.0211], [24.8557, 67.0111]] 
+        }
+      ];
+      
+      floodZones.forEach(zone => {
+        const polygon = L.polygon(zone.coords, {
+          color: zone.color,
+          fillColor: zone.color,
+          weight: 3,
+          fillOpacity: 0.5
+        }).addTo(map);
+        
+        polygon.bindPopup(`🌊 <b>${zone.name}</b>`);
+      });
+    }
+
+    // Profile modal functions
+    function showProfileModal() {
+      document.getElementById("modalTitle").innerText = "Edit Profile";
+      document.getElementById("userName").value = userData.fname;
+      document.getElementById("userDescription").value = userData.description;
+      document.getElementById("userProfileModal").style.display = "flex";
+    }
+
+    function showCreateProfileModal() {
+      document.getElementById("modalTitle").innerText = "Create Profile";
+      document.getElementById("userName").value = "";
+      document.getElementById("userDescription").value = "";
+      document.getElementById("userProfileModal").style.display = "flex";
+    }
+
+    function saveUserProfile() {
+      const name = document.getElementById("userName").value || "User";
+      const description = document.getElementById("userDescription").value || 
+        "This is my live location. Stay connected!";
+
+      userData = {
+        fname: name,
+        description: description,
+        photo: userData.photo
+      };
+
+      localStorage.setItem("user", JSON.stringify(userData));
+      document.getElementById("userProfileModal").style.display = "none";
+      
+      // Update marker if it exists
+      if (userMarker) {
+        // Create new icon
+        userIcon = L.icon({
+          iconUrl: userData.photo,
+          iconSize: [50, 50],
+          className: "custom-icon"
+        });
+        
+        // Update marker icon
+        userMarker.setIcon(userIcon);
+        
+        // Update popup content
+        const popupContent = `
+          <div style="text-align:center;">
+            <h3 style="margin:5px 0; color:#0a5081;">📍 Live Location</h3>
+            <img src="${userData.photo}" 
+                 style="width:200px; height:250px; border-radius:12px; border:2px solid #333;" />
+            <p style="margin-top:8px; font-weight:bold; color:#222; font-size:16px;">👤 ${userData.fname}</p>
+            <p style="font-size:14px; color:#555;">${userData.description}</p>
+          </div>
+        `;
+        
+        userMarker.bindPopup(popupContent);
+      }
+      
+      alert("Profile saved successfully!");
+    }
+
+    function triggerPhotoUpload() {
+      document.getElementById("photoInput").click();
+    }
+
+    function updatePhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const newPhoto = e.target.result;
+        userData.photo = newPhoto;
+        localStorage.setItem("user", JSON.stringify(userData));
+
+        // Update marker icon if it exists
+        if (userMarker) {
+          userIcon = L.icon({
+            iconUrl: newPhoto,
+            iconSize: [50, 50],
+            className: "custom-icon"
+          });
+          
+          userMarker.setIcon(userIcon);
+          
+          // Update popup content
+          const popupContent = `
+            <div style="text-align:center;">
+              <h3 style="margin:5px 0; color:#0a5081;">📍 Live Location</h3>
+              <img src="${newPhoto}" 
+                   style="width:200px; height:200px; border-radius:12px; border:2px solid #333;" />
+              <p style="margin-top:8px; font-weight:bold; color:#222; font-size:16px;">👤 ${userData.fname}</p>
+              <p style="font-size:14px; color:#555;">${userData.description}</p>
+            </div>
+          `;
+          
+          userMarker.bindPopup(popupContent);
+        }
+        
+        alert("Profile picture updated!");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function logout() {
+      localStorage.removeItem("isLoggedIn");
+      window.location.href = "login.html";
+    }
+
+    function showLogoLarge(src) {
+      alert("Logo preview feature would show here");
+    }
+  </script>
+</body>
+
+</html>

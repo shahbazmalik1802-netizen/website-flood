@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Best Online Services |Run Time Flood Viewer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="phone.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Baloo+Bhai|Bree+Serif&display=swap">
+</head>
+
+<body>
+
+    <nav id="navbar">
+        <div id="logo">
+            <img src="LOGO.6.jpg" alt="MyOnlineLocation.com Logo" onclick="showLogoLarge(this.src)"
+                style="cursor:pointer;">
+        </div>
+        <ul class="nav-left">
+            <li class="item"><a href="#Home">Home</a></li>
+            <li class="item"><a href="#services">Services</a></li>
+            <li class="item"><a href="#client-section">About Us</a></li>
+            <li class="item"><a href="#Contact">Contact Us</a></li>
+            <li><a href="map.html">GPS Map</a></li>
+        </ul>
+    </nav>
+    
+    <div id="logoModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; 
+     background:rgba(0,0,0,0.9); z-index:3000; justify-content:center; align-items:center;">
+        <img id="logoModalImage" src=""
+            style="max-width:90%; max-height:90%; border-radius:12px; box-shadow:0 4px 20px rgba(255,255,255,0.3);" />
+    </div>
+
+    <section id="Home">
+        <h1 class="h-primary">Welcome To Run Time Flood Viewer</h1>
+        <p>Our live GPS map feature helps you find your exact location on the globe in real time. Using your device's
+            built-in GPS, the map automatically updates to show where you are with a pinpoint marker. Whether you are
+            exploring a new city, checking directions, or simply curious about your current position, this tool makes
+            navigation simple and accurate. The map is interactive, zoomable, and works seamlessly across both desktop
+            and mobile devices.</p>
+        <button class="btn">Order Now</button>
+    </section>
+
+    <section class="services-container">
+        <h1 class="h-primary center">Our Services</h1>
+        <div id="services">
+
+            <div class="box" id="live-location">
+                <img src="img.services.jpg" alt="">
+                <h2 class="h-secondary center">🌍 Live Location Tracking</h2>
+                <p class="center">Track your exact position on the map in real time...</p>
+            </div>
+
+            <div class="box" id="navigation">
+                <img src="img.services.jpg" alt="">
+                <h2 class="h-secondary center">🚗 Navigation & Directions</h2>
+                <p class="center">Our GPS system provides step-by-step navigation...</p>
+            </div>
+
+            <div class="box" id="nearby">
+                <img src="img.services.jpg" alt="">
+                <h2 class="h-secondary center">📍 Nearby Places Search</h2>
+                <p class="center">Quickly discover nearby restaurants, hotels, hospitals...</p>
+            </div>
+
+        </div>
+    </section>
+
+
+    <section id="client-section">
+        <h1 class="h-primary center">Our Clients</h1>
+        <div id="clients">
+            <div class="client-item">
+                <img src="logo.2.png" alt="Our Client">
+            </div>
+            <div class="client-item">
+                <img src="logo.3.png" alt="Our Client">
+            </div>
+            <div class="client-item">
+                <img src="logo.4.png" alt="Our Client">
+            </div>
+            <div class="client-item">
+                <img src="logo.5.png" alt="Our Client">
+            </div>
+        </div>
+    </section>
+
+    <section id="Contact">
+        <h1 class="h-primary center">Contact us</h1>
+        <div id="contact-box">
+            <form action="">
+                <div class="form-group">
+                    <label for="name">Name: </label>
+                    <input type="text" name="name" id="name" placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label for="email">Email: </label>
+                    <input type="email" name="email" id="email" placeholder="Enter your Email">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number: </label>
+                    <input type="tel" name="phone" id="phone" placeholder="Enter your Phone">
+                </div>
+                <div class="form-group">
+                    <label for="message">Message: </label>
+                    <textarea name="message" id="message" cols="30" rows="10"></textarea>
+                </div>
+                <button>Submit</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <div class="center">
+            copyright &copy; www.MyOnlineLocation.com. All rights reserved!
+        </div>
+    </footer>
+
+    <script>
+        // Logo modal functionality
+        function showLogoLarge(src) {
+            document.getElementById("logoModalImage").src = src;
+            document.getElementById("logoModal").style.display = "flex";
+        }
+        document.getElementById("logoModal").onclick = function () {
+            this.style.display = "none";
+        };
+
+        // Authentication check
+        if (localStorage.getItem("isLoggedIn") !== "true") {
+            window.location.href = "login.html";
+        }
+
+        function logout() {
+            localStorage.removeItem("isLoggedIn");
+            window.location.href = "login.html";
+        }
+        
+        // User activity logging
+        let userName = prompt("Enter your name:", "Guest");
+        if (!userName || userName.trim() === "") {
+            userName = "Guest";
+        }
+        fetch("http://localhost:5000/log", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                page: "live-map",
+                action: "visited",
+                user: userName
+            })
+        })
+            .then(res => res.json())
+            .then(data => console.log("✅ Log saved:", data))
+            .catch(err => console.error("❌ Error logging:", err));
+
+        // Mobile menu toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuToggle = document.createElement('div');
+            menuToggle.className = 'menu-toggle';
+            menuToggle.innerHTML = '☰';
+            menuToggle.onclick = function() {
+                const navMenu = document.querySelector('#navbar ul');
+                navMenu.classList.toggle('show');
+            };
+            
+            const navbar = document.getElementById('navbar');
+            navbar.appendChild(menuToggle);
+            
+            // Close menu when clicking on a link
+            const navLinks = document.querySelectorAll('#navbar ul li a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    document.querySelector('#navbar ul').classList.remove('show');
+                });
+            });
+            
+            // Close menu when clicking outside
+            document.addEventListener('click', function(event) {
+                const navMenu = document.querySelector('#navbar ul');
+                const menuToggle = document.querySelector('.menu-toggle');
+                if (navMenu.classList.contains('show') && 
+                    !navMenu.contains(event.target) && 
+                    !menuToggle.contains(event.target)) {
+                    navMenu.classList.remove('show');
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>

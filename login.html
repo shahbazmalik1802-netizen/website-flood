@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - MyOnlineLocation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #2e2b2b, #1a1a1a);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .login-box h2 {
+            margin-bottom: 25px;
+            color: white;
+            font-size: 28px;
+            font-weight: 600;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo {
+            margin-bottom: 20px;
+        }
+
+        .logo img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #007bff;
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.5);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ddd;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3), 0 0 10px rgba(0, 123, 255, 0.5);
+            border-color: #007bff;
+        }
+
+        .input-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4);
+        }
+
+        .login-btn:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0, 123, 255, 0.6);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+            box-shadow: 0 3px 10px rgba(0, 123, 255, 0.4);
+        }
+
+        .hint {
+            margin-top: 20px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            margin-top: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .success-message {
+            color: #51cf66;
+            margin-top: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        @media (max-width: 480px) {
+            .login-box {
+                padding: 20px;
+            }
+            
+            .login-box h2 {
+                font-size: 24px;
+            }
+            
+            .logo img {
+                width: 80px;
+                height: 80px;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 123, 255, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(0, 123, 255, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 123, 255, 0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="logo">
+                <img src="https://via.placeholder.com/100" alt="MyOnlineLocation Logo" class="pulse">
+            </div>
+            <h2>Login to MyOnlineLocation</h2>
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" placeholder="Enter your username" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+            </div>
+            <button class="login-btn" onclick="handleLogin()">Login</button>
+            <div class="error-message" id="errorMessage">Invalid username or password. Please try again.</div>
+            <div class="success-message" id="successMessage">Login successful! Redirecting...</div>
+            <div class="hint">Default credentials: username: <strong>admin</strong>, password: <strong>1234</strong></div>
+        </div>
+    </div>
+
+    <script>
+        const defaultUser = { username: "admin", password: "1234" };
+
+        // Check if already logged in
+        if (localStorage.getItem("isLoggedIn") === "true") {
+            window.location.href = "index.html";
+        }
+
+        function handleLogin() {
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value.trim();
+            const errorMessage = document.getElementById("errorMessage");
+            const successMessage = document.getElementById("successMessage");
+
+            // Hide messages
+            errorMessage.style.display = "none";
+            successMessage.style.display = "none";
+
+            if (!username || !password) {
+                errorMessage.textContent = "⚠ Please fill in all fields";
+                errorMessage.style.display = "block";
+                return;
+            }
+
+            if (username === defaultUser.username && password === defaultUser.password) {
+                // Successful login
+                localStorage.setItem("isLoggedIn", "true");
+                
+                // Ask for user's name if not already stored
+                if (!localStorage.getItem("userName")) {
+                    const userName = prompt("Enter your name:", "Guest");
+                    localStorage.setItem("userName", userName || "Guest");
+                }
+                
+                // Show success message
+                successMessage.style.display = "block";
+                
+                // Log the login activity (if backend is available)
+                try {
+                    fetch("http://localhost:5000/log", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            page: "login",
+                            action: "user_login",
+                            user: localStorage.getItem("userName") || "Guest"
+                        })
+                    })
+                    .then(res => res.json())
+                    .then(data => console.log("✅ Login logged:", data))
+                    .catch(err => console.error("❌ Error logging login:", err));
+                } catch (e) {
+                    console.log("Backend not available, proceeding without logging");
+                }
+                
+                // Redirect after a brief delay
+                setTimeout(() => {
+                    window.location.href = "index.html";
+                }, 1000);
+            } else {
+                // Failed login
+                errorMessage.style.display = "block";
+                
+                // Shake animation for error
+                document.querySelector(".login-box").animate([
+                    { transform: 'translateX(0)' },
+                    { transform: 'translateX(-10px)' },
+                    { transform: 'translateX(10px)' },
+                    { transform: 'translateX(-10px)' },
+                    { transform: 'translateX(10px)' },
+                    { transform: 'translateX(0)' }
+                ], {
+                    duration: 600,
+                    iterations: 1
+                });
+            }
+        }
+        
+        // Allow submitting with Enter key
+        document.getElementById("password").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                handleLogin();
+            }
+        });
+        
+        // Focus on username field when page loads
+        window.onload = function() {
+            document.getElementById("username").focus();
+        };
+    </script>
+</body>
+
+</html>
